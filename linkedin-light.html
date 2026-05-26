@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prism · Squad de 9 Agentes IA pra Discovery de Produto</title>
+<meta name="description" content="Comprimir 2-3 meses de discovery senior em 1-2 semanas de execução solo. Pra PMs e GPMs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #080C14;
+    --bg-surface: #0F1824;
+    --bg-layer: #152030;
+    --border: rgba(255,255,255,0.08);
+    --border-subtle: rgba(255,255,255,0.06);
+    --indigo: #6366f1;
+    --green: #00D15E;
+    --amber: #F4A535;
+    --red: #F05C5C;
+    --blue: #4A9EFF;
+    --t-100: rgba(255,255,255,0.95);
+    --t-80: rgba(255,255,255,0.80);
+    --t-72: rgba(255,255,255,0.72);
+    --t-55: rgba(255,255,255,0.55);
+    --t-45: rgba(255,255,255,0.45);
+    --t-30: rgba(255,255,255,0.30);
+    --t-18: rgba(255,255,255,0.18);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg-base);
+    color: var(--t-80);
+    line-height: 1.55;
+    font-size: 15px;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    top: -300px; right: -300px;
+    width: 800px; height: 800px;
+    background: radial-gradient(circle, rgba(99,102,241,0.08) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -400px; left: -300px;
+    width: 900px; height: 900px;
+    background: radial-gradient(circle, rgba(0,209,94,0.05) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+
+  .container {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 40px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HERO */
+  .hero {
+    padding: 100px 0 80px;
+    text-align: center;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    margin-bottom: 32px;
+    background: rgba(99,102,241,0.13);
+    border: 1px solid rgba(99,102,241,0.35);
+    color: var(--indigo);
+  }
+  .badge .pulse {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 8px currentColor;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+  .hero h1 {
+    font-size: 64px;
+    line-height: 1.05;
+    font-weight: 900;
+    color: var(--t-100);
+    letter-spacing: -2px;
+    margin-bottom: 28px;
+    max-width: 900px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .hero h1 .grad {
+    background: linear-gradient(135deg, var(--indigo) 0%, #8b8df0 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero h1 .grad-green {
+    background: linear-gradient(135deg, var(--green) 0%, #66e89a 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero h1 .grad-amber {
+    background: linear-gradient(135deg, var(--amber) 0%, #f9c977 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero .sub {
+    font-size: 19px;
+    color: var(--t-55);
+    max-width: 720px;
+    margin: 0 auto 44px;
+    line-height: 1.5;
+  }
+
+  .kpis {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-bottom: 36px;
+  }
+  .kpi {
+    padding: 18px 28px;
+    border-radius: 14px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    min-width: 200px;
+  }
+  .kpi .v {
+    font-size: 32px;
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .kpi .l {
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--t-45);
+    text-transform: uppercase;
+    letter-spacing: 1.4px;
+  }
+  .kpi.indigo .v { color: var(--indigo); }
+  .kpi.green .v { color: var(--green); }
+  .kpi.amber .v { color: var(--amber); }
+
+  /* SECTION */
+  section {
+    padding: 80px 0;
+    border-top: 1px solid var(--border-subtle);
+  }
+  .section-badge {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .section-badge.indigo { background: rgba(99,102,241,0.13); border: 1px solid rgba(99,102,241,0.35); color: var(--indigo); }
+  .section-badge.green { background: rgba(0,209,94,0.13); border: 1px solid rgba(0,209,94,0.35); color: var(--green); }
+  .section-badge.amber { background: rgba(244,165,53,0.13); border: 1px solid rgba(244,165,53,0.35); color: var(--amber); }
+  .section-badge.red { background: rgba(240,92,92,0.13); border: 1px solid rgba(240,92,92,0.35); color: var(--red); }
+
+  h2.section-title {
+    font-size: 40px;
+    line-height: 1.12;
+    font-weight: 800;
+    color: var(--t-100);
+    letter-spacing: -1px;
+    margin-bottom: 16px;
+    max-width: 820px;
+  }
+  h2 .grad-indigo {
+    background: linear-gradient(135deg, var(--indigo) 0%, #8b8df0 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  h2 .grad-green {
+    background: linear-gradient(135deg, var(--green) 0%, #66e89a 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  h2 .grad-amber {
+    background: linear-gradient(135deg, var(--amber) 0%, #f9c977 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .section-sub {
+    font-size: 16px;
+    color: var(--t-55);
+    max-width: 780px;
+    margin-bottom: 40px;
+    line-height: 1.5;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+
+  /* AGENTES */
+  .agentes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-top: 24px;
+  }
+  .agente {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .agente::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 3px;
+  }
+  .agente.a1::before, .agente.a2::before, .agente.a3::before { background: var(--green); }
+  .agente.a4::before, .agente.a5::before { background: var(--blue); }
+  .agente.a6::before { background: var(--amber); }
+  .agente.a7::before, .agente.a8::before { background: var(--indigo); }
+  .agente.a9::before { background: var(--red); }
+  .agente .num {
+    font-size: 32px;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--t-18);
+    margin-bottom: 6px;
+  }
+  .agente .name {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.4px;
+    margin-bottom: 6px;
+  }
+  .agente.a1 .name, .agente.a2 .name, .agente.a3 .name { color: var(--green); }
+  .agente.a4 .name, .agente.a5 .name { color: var(--blue); }
+  .agente.a6 .name { color: var(--amber); }
+  .agente.a7 .name, .agente.a8 .name { color: var(--indigo); }
+  .agente.a9 .name { color: var(--red); }
+  .agente h3 {
+    color: var(--t-100);
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+  .agente p {
+    color: var(--t-72);
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .agente .opt {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    background: rgba(255,255,255,0.04);
+    color: var(--t-55);
+  }
+
+  /* TABELA REDUÇÃO */
+  .reducao-table {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    margin-top: 16px;
+  }
+  .reducao-table table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .reducao-table th, .reducao-table td {
+    padding: 14px 18px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 13.5px;
+  }
+  .reducao-table th {
+    background: var(--bg-layer);
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--t-55);
+    text-transform: uppercase;
+    letter-spacing: 1.3px;
+  }
+  .reducao-table td:first-child { color: var(--t-100); font-weight: 500; }
+  .reducao-table tr:last-child { background: rgba(0,209,94,0.04); }
+  .reducao-table tr:last-child td { font-weight: 800; color: var(--t-100); border-bottom: none; }
+  .reducao-table td.green { color: var(--green); font-weight: 700; }
+  .reducao-table td.amber { color: var(--amber); font-weight: 700; }
+
+  /* ENTREGÁVEIS */
+  .entrega {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    position: relative;
+  }
+  .entrega.e1 { border-top: 3px solid var(--indigo); }
+  .entrega.e2 { border-top: 3px solid var(--amber); }
+  .entrega.e3 { border-top: 3px solid var(--red); }
+  .entrega .big-num {
+    position: absolute;
+    top: 12px;
+    right: 22px;
+    font-size: 80px;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--t-18);
+    letter-spacing: -3px;
+  }
+  .entrega .e-label {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.6px;
+    margin-bottom: 10px;
+  }
+  .entrega.e1 .e-label { color: var(--indigo); }
+  .entrega.e2 .e-label { color: var(--amber); }
+  .entrega.e3 .e-label { color: var(--red); }
+  .entrega h3 {
+    color: var(--t-100);
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    line-height: 1.3;
+    position: relative;
+    z-index: 1;
+  }
+  .entrega .desc {
+    color: var(--t-72);
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 14px;
+  }
+  .entrega .meta {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    padding-top: 14px;
+    border-top: 1px dashed var(--border-subtle);
+    font-size: 12px;
+  }
+  .entrega .meta span { color: var(--t-55); }
+  .entrega .meta strong { color: var(--t-100); font-weight: 700; }
+
+  /* CHIPS */
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .chip {
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: var(--bg-layer);
+    border: 1px solid var(--border);
+    font-size: 12.5px;
+    color: var(--t-80);
+    font-weight: 500;
+  }
+  .chip.green { background: rgba(0,209,94,0.10); border-color: rgba(0,209,94,0.30); color: var(--green); }
+  .chip.red { background: rgba(240,92,92,0.10); border-color: rgba(240,92,92,0.30); color: var(--red); }
+
+  /* CTA */
+  .cta {
+    text-align: center;
+    padding: 80px 0;
+    margin-top: 40px;
+  }
+  .cta h2 {
+    font-size: 48px;
+    line-height: 1.1;
+    font-weight: 900;
+    color: var(--t-100);
+    margin-bottom: 20px;
+    letter-spacing: -1px;
+  }
+  .cta .sub {
+    font-size: 18px;
+    color: var(--t-55);
+    max-width: 640px;
+    margin: 0 auto 36px;
+    line-height: 1.5;
+  }
+  .cta-buttons {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 28px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform 0.15s, opacity 0.15s;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn.primary {
+    background: var(--indigo);
+    color: #fff;
+  }
+  .btn.secondary {
+    background: transparent;
+    color: var(--t-100);
+    border: 1px solid var(--border);
+  }
+
+  footer {
+    padding: 40px 0;
+    border-top: 1px solid var(--border-subtle);
+    text-align: center;
+  }
+  footer p {
+    font-size: 12px;
+    color: var(--t-30);
+    font-weight: 500;
+  }
+  footer p strong { color: var(--t-55); font-weight: 700; }
+
+  @media (max-width: 900px) {
+    .grid-2, .grid-3, .agentes-grid { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 42px; }
+    h2.section-title { font-size: 28px; }
+    .cta h2 { font-size: 32px; }
+    .kpi { min-width: 140px; padding: 14px 20px; }
+    .kpi .v { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="container">
+    <span class="badge"><span class="pulse"></span> PRISM · v1 · OPEN SOURCE</span>
+    <h1>Discovery de produto em <span class="grad">dias</span>, não em <span class="grad-amber">meses</span>.</h1>
+    <p class="sub">Squad de 9 agentes IA dentro do Claude.ai pra PMs e GPMs. Comprime estratégia + análise competitiva + voz do usuário + síntese + PRD + plano de validação. Saída: <strong>PRD pronto pra Eng+Design começarem</strong>.</p>
+
+    <div class="kpis">
+      <div class="kpi indigo">
+        <div class="v">9 agentes</div>
+        <div class="l">Squad modular</div>
+      </div>
+      <div class="kpi green">
+        <div class="v">~90% redução</div>
+        <div class="l">de horas vs manual</div>
+      </div>
+      <div class="kpi amber">
+        <div class="v">US$ 20</div>
+        <div class="l">Custo total (1 mês Claude Pro)</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- A DOR -->
+<section>
+  <div class="container">
+    <span class="section-badge red">A dor real do PM</span>
+    <h2 class="section-title">60-70% do tempo de PM Sênior vai em <span class="grad-amber">discovery</span> — não em definir produto.</h2>
+    <p class="section-sub">Pesquisa de mercado, leitura de NPS, mapeamento de concorrentes, análise de reviews, conversas internas, síntese de planilhas. Trabalho de meses, de várias pessoas. Tudo isso é síntese de informação textual — exatamente o que LLMs fazem bem.</p>
+
+    <div class="grid-3">
+      <div class="entrega" style="border-top: 3px solid var(--red);">
+        <div class="e-label" style="color: var(--red);">Diagnóstico</div>
+        <h3>Discovery virou gargalo</h3>
+        <p class="desc">PM Sênior em scale-up faz 2-3 discoveries por trimestre. Cada um leva 4-8 semanas. Ciclo de produto fica refém da capacidade de pesquisar.</p>
+      </div>
+      <div class="entrega" style="border-top: 3px solid var(--amber);">
+        <div class="e-label" style="color: var(--amber);">Sintoma</div>
+        <h3>PRDs vagos ou atrasados</h3>
+        <p class="desc">PM corta corner em pesquisa → PRD chega frágil em comitê. Sponsor questiona, pede mais. Mais 2 semanas. Roadmap atrasa.</p>
+      </div>
+      <div class="entrega" style="border-top: 3px solid var(--green);">
+        <div class="e-label" style="color: var(--green);">Oportunidade</div>
+        <h3>IA destrava síntese</h3>
+        <p class="desc">9 agentes especializados (cada um expert em um pedaço) cruzam estratégia + concorrentes + voz do usuário + comportamento → PRD em dias, não meses.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REDUÇÃO DE HORAS -->
+<section>
+  <div class="container">
+    <span class="section-badge indigo">O uooow factor</span>
+    <h2 class="section-title">Trabalho de <span class="grad-indigo">2-3 PMs sêniores em 1-2 meses</span> comprimido em 1 PM solo em 1-2 semanas.</h2>
+    <p class="section-sub">Estimativas conservadoras de redução de horas por etapa do discovery.</p>
+
+    <div class="reducao-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Etapa do discovery</th>
+            <th>Manual (PM senior)</th>
+            <th>Com Prism</th>
+            <th>Redução</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Strategic Scan (estratégia + competidores + cross-nicho)</td>
+            <td>60-110h</td>
+            <td class="green">3-6h</td>
+            <td class="green">~90%</td>
+          </tr>
+          <tr>
+            <td>User Deep Dive (reviews + NPS + suporte + comunidades)</td>
+            <td>55-90h</td>
+            <td class="green">3-5h</td>
+            <td class="green">~90%</td>
+          </tr>
+          <tr>
+            <td>Synthesis (cruzamento + oportunidades + hipóteses)</td>
+            <td>20-40h</td>
+            <td class="green">1-2h</td>
+            <td class="green">~90%</td>
+          </tr>
+          <tr>
+            <td>Definition (PRD + Tese Executiva)</td>
+            <td>45-80h</td>
+            <td class="green">3-5h</td>
+            <td class="green">~90%</td>
+          </tr>
+          <tr>
+            <td>Validation Plan (hipóteses + experimentos + métricas)</td>
+            <td>15-30h</td>
+            <td class="green">1-2h</td>
+            <td class="green">~90%</td>
+          </tr>
+          <tr>
+            <td><strong>TOTAL</strong></td>
+            <td class="amber">195-350h</td>
+            <td class="green">15-30h</td>
+            <td class="green">~90%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- OS 9 AGENTES -->
+<section>
+  <div class="container">
+    <span class="section-badge green">O Squad</span>
+    <h2 class="section-title">9 agentes, <span class="grad-green">papéis claros, fluxo modular.</span></h2>
+    <p class="section-sub">PM escolhe quais agentes rodar conforme o discovery. Feature pequena? Pula Strategic Scan. Análise competitiva pura? Só Competitor Mapper + Synthesizer + Decision Framer. Cada agente é um chat especializado no Claude.ai.</p>
+
+    <div class="agentes-grid">
+      <div class="agente a1">
+        <div class="num">01</div>
+        <div class="name">Strategist</div>
+        <h3>Análise estratégica</h3>
+        <p>Como o discovery se conecta com estratégia da empresa. Tensões e gaps.</p>
+      </div>
+      <div class="agente a2">
+        <div class="num">02</div>
+        <div class="name">Competitor Mapper</div>
+        <h3>Mapa competitivo</h3>
+        <p>Diretos + indiretos + cross-nicho. Features, pricing, posicionamento, GTM.</p>
+      </div>
+      <div class="agente a3">
+        <div class="num">03</div>
+        <div class="name">Pattern Hunter</div>
+        <h3>Padrões cross-nicho</h3>
+        <p>Features análogas em outros mercados. Aprende com Snap, Stripe, Duolingo.</p>
+      </div>
+      <div class="agente a4">
+        <div class="num">04</div>
+        <div class="name">User Voice</div>
+        <h3>Voz da audiência</h3>
+        <p>Reviews, comunidades, NPS, suporte. Dor real em palavras do usuário.</p>
+      </div>
+      <div class="agente a5">
+        <div class="num">05</div>
+        <div class="name">Behavior Analyst</div>
+        <h3>Comportamento real</h3>
+        <p>Cruza o que usuário DIZ com o que ele FAZ (analytics). <span class="opt">opcional</span></p>
+      </div>
+      <div class="agente a6">
+        <div class="num">06</div>
+        <div class="name">Synthesizer ⭐</div>
+        <h3>Síntese cross</h3>
+        <p>Peça crítica. 3-5 oportunidades + 3 hipóteses + anti-padrões + tensões.</p>
+      </div>
+      <div class="agente a7">
+        <div class="num">07</div>
+        <div class="name">PRD Drafter ⭐</div>
+        <h3>PRD completo</h3>
+        <p>10 seções padrão Scale-up. Pronto pra Eng + Design começarem.</p>
+      </div>
+      <div class="agente a8">
+        <div class="num">08</div>
+        <div class="name">Decision Framer</div>
+        <h3>Tese executiva</h3>
+        <p>Pirâmide pra sponsor/board aprovar Go/No-Go. <span class="opt">opcional</span></p>
+      </div>
+      <div class="agente a9">
+        <div class="num">09</div>
+        <div class="name">Hypothesis Architect</div>
+        <h3>Plano de validação</h3>
+        <p>Hipóteses + experimentos + critérios de sucesso (Strategyzer).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 ENTREGÁVEIS -->
+<section>
+  <div class="container">
+    <span class="section-badge amber">Os 3 entregáveis principais</span>
+    <h2 class="section-title">Saída <span class="grad-amber">pronta pra apresentar</span> — não rascunho, não wireframe.</h2>
+    <p class="section-sub">Cada entregável é endereçado a uma audiência específica do ciclo de discovery.</p>
+
+    <div class="grid-3">
+      <div class="entrega e1">
+        <div class="big-num">01</div>
+        <div class="e-label">Entrega Principal</div>
+        <h3>PRD completo</h3>
+        <p class="desc">10 seções padrão Scale-up: contexto, problema com evidência, persona, solução + alternativas, escopo, métricas, riscos, dependências, validação, open questions.</p>
+        <div class="meta">
+          <span><strong>Pra quem:</strong> Eng + Design</span>
+          <span><strong>Tamanho:</strong> 5-10 páginas</span>
+        </div>
+      </div>
+
+      <div class="entrega e2">
+        <div class="big-num">02</div>
+        <div class="e-label">Opcional · Aprovação</div>
+        <h3>Tese Executiva</h3>
+        <p class="desc">Pirâmide rigorosa (Minto): contexto → dado → 3 cenários → recomendação → o que está em jogo → o que peço. Pra sponsor/board aprovar investimento.</p>
+        <div class="meta">
+          <span><strong>Pra quem:</strong> sponsor / board</span>
+          <span><strong>Tamanho:</strong> 3-5 páginas</span>
+        </div>
+      </div>
+
+      <div class="entrega e3">
+        <div class="big-num">03</div>
+        <div class="e-label">Validação</div>
+        <h3>Validation Plan</h3>
+        <p class="desc">Hipóteses críticas (Strategyzer) + experimentos sugeridos + critérios de sucesso + custo + cronograma. Pra reduzir risco de full build.</p>
+        <div class="meta">
+          <span><strong>Pra quem:</strong> PM + Eng + Design</span>
+          <span><strong>Tamanho:</strong> 2-3 páginas</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRÉ-REQUISITOS -->
+<section>
+  <div class="container">
+    <div class="grid-2">
+
+      <div>
+        <span class="section-badge green">Você precisa</span>
+        <h2 class="section-title" style="font-size: 28px;">Pré-requisitos enxutos</h2>
+        <div class="chips">
+          <div class="chip green">✓ Claude.ai Pro (US$ 20/mês)</div>
+          <div class="chip green">✓ ~15-30h em 1-2 semanas</div>
+          <div class="chip green">✓ Discovery brief escrito</div>
+          <div class="chip green">✓ Acesso a dados internos (opcional)</div>
+          <div class="chip green">✓ Linha pra apresentar PRD depois</div>
+        </div>
+      </div>
+
+      <div>
+        <span class="section-badge red">Você NÃO precisa</span>
+        <h2 class="section-title" style="font-size: 28px;">Zero barreiras</h2>
+        <div class="chips">
+          <div class="chip red">✗ Saber programar</div>
+          <div class="chip red">✗ Equipe (PM solo executa)</div>
+          <div class="chip red">✗ Ferramentas pagas extras</div>
+          <div class="chip red">✗ Discovery rigoroso anterior</div>
+          <div class="chip red">✗ API / Python / código</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CTA FINAL -->
+<section class="cta">
+  <div class="container">
+    <h2>Manual completo + 9 templates. <span style="background: linear-gradient(135deg, var(--indigo) 0%, #8b8df0 100%); -webkit-background-clip: text; background-clip: text; color: transparent;">Open source.</span></h2>
+    <p class="sub">Aplique amanhã no seu próximo discovery. Funciona pra fintech, SaaS B2B, edtech, DTC, agência. Licença MIT — use, adapte, comercialize, ensine.</p>
+    <div class="cta-buttons">
+      <a href="https://github.com/caduflora-stack/prism-discovery-squad" class="btn primary">📦 Ver no GitHub</a>
+      <a href="https://www.linkedin.com/in/caduflora" class="btn secondary">💬 Falar com o autor</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <p><strong>Prism · Squad de 9 Agentes IA pra Discovery de Produto</strong> · v1 · maio 2026</p>
+    <p>Metodologia construída por <strong>Cadu Flora</strong> · Head de Produto & Design @ Trix Investimentos · em colaboração com Claude (Anthropic)</p>
+    <p style="margin-top: 12px;">Licença MIT · Use, adapte, comercialize, ensine</p>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,32 @@
+# Outputs gerados pelo usuário durante execução
+# (cada PM rodando o Prism gera seus próprios outputs locais)
+*.local.md
+*.local.csv
+**/discovery-brief.md
+**/strategic-context.md
+**/competitive-landscape.md
+**/cross-nicho-patterns.md
+**/strategic-scan.md
+**/user-voice.md
+**/behavior-analysis.md
+**/user-deep-dive.md
+**/discovery-synthesis.md
+**/prd.md
+**/tese-executiva.md
+**/validation-plan.md
+**/contexto-empresa.md
+**/dados-internos/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Misc
+node_modules/
+.env
+.env.local
+*.log
